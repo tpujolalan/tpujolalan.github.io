@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alan All-Hands Bingo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF4EE;
+    --ink:#2C2540;
+    --coral:#F2685C;
+    --coral-soft:#FBD8D2;
+    --mint:#76CFBF;
+    --mint-soft:#D6F0EB;
+    --sun:#FBCB52;
+    --sun-soft:#FCEEC2;
+    --lilac:#C3ABE6;
+    --lilac-soft:#EADFF7;
+    --sky:#8EC5F0;
+    --sky-soft:#DCEDFB;
+    --line:#E7DACF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:
+      radial-gradient(circle at 12% 18%, var(--lilac-soft) 0, transparent 32%),
+      radial-gradient(circle at 88% 12%, var(--sun-soft) 0, transparent 30%),
+      radial-gradient(circle at 80% 92%, var(--mint-soft) 0, transparent 34%),
+      var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    padding:28px 18px 60px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .stage{width:100%;max-width:600px}
+
+  header.head{text-align:center;margin-bottom:18px}
+  .eyebrow{
+    font-family:'Inter';font-weight:600;letter-spacing:.18em;
+    text-transform:uppercase;font-size:.72rem;color:var(--coral);
+    display:inline-block;margin-bottom:6px;
+  }
+  h1{
+    font-family:'Fredoka';font-weight:700;line-height:.95;
+    font-size:clamp(2.4rem,9vw,3.6rem);letter-spacing:-.01em;
+  }
+  h1 .b{color:var(--coral)}
+  h1 .i{color:var(--mint)}
+  h1 .n{color:var(--lilac)}
+  h1 .g{color:var(--sun)}
+  h1 .o{color:var(--sky)}
+  .sub{font-size:.95rem;color:#7a6f63;margin-top:8px}
+
+  /* the card */
+  .card{
+    background:#fff;
+    border:2px solid var(--ink);
+    border-radius:26px;
+    padding:14px;
+    box-shadow:10px 12px 0 rgba(44,37,64,.10);
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:7px;
+  }
+  .cell{
+    position:relative;
+    aspect-ratio:1/1;
+    border:2px solid var(--ink);
+    border-radius:16px;
+    padding:5px 4px;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:'Fredoka';font-weight:500;
+    font-size:clamp(.46rem,2.1vw,.74rem);
+    line-height:1.08;
+    cursor:pointer;
+    user-select:none;
+    overflow:hidden;
+    transition:transform .12s ease;
+  }
+  .cell:active{transform:scale(.95)}
+  .cell.t0{background:var(--coral-soft)}
+  .cell.t1{background:var(--mint-soft)}
+  .cell.t2{background:var(--sun-soft)}
+  .cell.t3{background:var(--lilac-soft)}
+  .cell.t4{background:var(--sky-soft)}
+
+  .cell .txt{position:relative;z-index:2}
+
+  /* the stamp — signature interaction */
+  .cell .dab{
+    position:absolute;z-index:1;inset:0;margin:auto;
+    width:78%;height:78%;border-radius:50%;
+    background:var(--coral);
+    opacity:0;transform:scale(.2) rotate(-12deg);
+    transition:transform .22s cubic-bezier(.34,1.56,.64,1),opacity .18s ease;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.35);
+  }
+  .cell.on .dab{opacity:.92;transform:scale(1) rotate(-6deg)}
+  .cell.on .txt{color:#fff;font-weight:600}
+
+  .cell.free{background:var(--ink);cursor:default}
+  .cell.free .txt{color:#fff;font-family:'Fredoka';font-weight:700;font-size:clamp(.6rem,2.6vw,.9rem)}
+  .cell.free .marmot{display:block;font-size:1.3rem;line-height:1;margin-bottom:1px}
+
+  /* controls */
+  .controls{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    margin-top:20px;
+  }
+  button{
+    font-family:'Fredoka';font-weight:600;font-size:.95rem;
+    border:2px solid var(--ink);border-radius:40px;
+    padding:11px 20px;cursor:pointer;
+    background:#fff;color:var(--ink);
+    box-shadow:3px 4px 0 rgba(44,37,64,.18);
+    transition:transform .1s ease,box-shadow .1s ease;
+  }
+  button:hover{transform:translate(-1px,-1px);box-shadow:4px 5px 0 rgba(44,37,64,.2)}
+  button:active{transform:translate(2px,3px);box-shadow:1px 1px 0 rgba(44,37,64,.18)}
+  button.primary{background:var(--coral);color:#fff}
+  button.alt{background:var(--mint);color:var(--ink)}
+
+  .hint{text-align:center;margin-top:14px;font-size:.82rem;color:#9a8e80}
+
+  /* BINGO overlay */
+  .overlay{
+    position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(44,37,64,.45);z-index:50;backdrop-filter:blur(2px);
+  }
+  .overlay.show{display:flex}
+  .pop{
+    background:#fff;border:3px solid var(--ink);border-radius:28px;
+    padding:30px 40px;text-align:center;
+    box-shadow:12px 14px 0 rgba(44,37,64,.25);
+    animation:pop .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .pop h2{font-family:'Fredoka';font-weight:700;font-size:3rem;color:var(--coral);line-height:1}
+  .pop p{margin:8px 0 18px;color:#7a6f63}
+  .confetti{position:fixed;font-size:1.6rem;z-index:49;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}
+
+  /* print sheet */
+  #printSheet{display:none}
+  @media print{
+    body{background:#fff;padding:0}
+    .stage,.overlay,.confetti{display:none!important}
+    #printSheet{
+      display:grid!important;grid-template-columns:1fr 1fr;gap:14px;padding:10px;
+    }
+    .pcard{
+      page-break-inside:avoid;border:2px solid #2C2540;border-radius:18px;padding:8px;
+    }
+    .pcard h3{font-family:'Fredoka';text-align:center;font-size:1rem;margin-bottom:6px}
+    .pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+    .pcell{
+      aspect-ratio:1/1;border:1.4px solid #2C2540;border-radius:8px;
+      display:flex;align-items:center;justify-content:center;text-align:center;
+      font-family:'Fredoka';font-size:5.4px;line-height:1.05;padding:2px;
+    }
+    .pcell.free{background:#2C2540;color:#fff;font-weight:700;font-size:7px}
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <header class="head">
+      <span class="eyebrow">All-Hands · this afternoon</span>
+      <h1><span class="b">B</span><span class="i">I</span><span class="n">N</span><span class="g">G</span><span class="o">O</span></h1>
+      <p class="sub">Every square is peak Alan. Stamp it when a speaker says it. Full line = 🎉</p>
+    </header>
+
+    <div class="card">
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" id="reshuffle">New card</button>
+      <button class="alt" id="clear">Clear all</button>
+      <button id="print">Print 6 cards</button>
+    </div>
+    <p class="hint">Tip: “Print 6 cards” gives you 6 different grids to hand out.</p>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="pop">
+      <h2>BINGO!</h2>
+      <p>Full line. Shout it in the thread 👏</p>
+      <button class="primary" id="closePop">Keep going</button>
+    </div>
+  </div>
+
+  <div id="printSheet"></div>
+
+<script>
+  // Pool — ONLY funny, peak-Alan lines: AI hype + culture catchphrases said live
+  const POOL = [
+    // — AI —
+    "“We're AI-first”",
+    "“Just ask the AI”",
+    "“Have you tried Claude?”",
+    "“Let the agent handle it”",
+    "“We built an agent for that”",
+    "“There's a skill for that”",
+    "“This is a game-changer”",
+    "“AI-native by design”",
+    "“We 10x-ed it with AI”",
+    "“Don't do it manually”",
+    "“Did you prompt it?”",
+    "“We're shipping faster with AI”",
+    "“Augmented, not replaced”",
+    "“Vibe-coded over the weekend”",
+    "“An LLM can do that”",
+    "“Let's automate that”",
+    "“Our AI copilot”",
+    "“The future is agents”",
+    // — Culture —
+    "“Distributed leadership”",
+    "“We're radically transparent”",
+    "“Strong opinions, loosely held”",
+    "“Disagree and commit”",
+    "“High agency”",
+    "“Default to action”",
+    "“Trust by default”",
+    "“Feedback is a gift”",
+    "“We don't have managers”",
+    "“It's all written down”",
+    "“Did you write a doc?”",
+    "“It's all in Notion”",
+    "“Let's take it async”",
+    "“Members first”",
+    "“Healthcare for everyone”",
+    "“We're reinventing health insurance”",
+    "“We're playing the long game”",
+    "“Let's not boil the ocean”",
+    "“Salary transparency, remember?”",
+    "“Health partner, not just an insurer”",
+    "“Big marmot energy 🦫”",
+    "“Mo would approve 🦫”"
+  ];
+
+  const grid = document.getElementById('grid');
+  let state = []; // 25 booleans
+  let announced = new Set();
+
+  function shuffle(a){
+    a=a.slice();
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+    return a;
+  }
+
+  function pick24(){ return shuffle(POOL).slice(0,24); }
+
+  function buildCard(){
+    const items = pick24();
+    grid.innerHTML='';
+    state = new Array(25).fill(false);
+    state[12] = true; // free centre always counts
+    announced = new Set();
+    let k=0;
+    for(let i=0;i<25;i++){
+      const cell=document.createElement('div');
+      if(i===12){
+        cell.className='cell free';
+        cell.innerHTML='<span class="txt"><span class="marmot">🦫</span>FREE</span>';
+      }else{
+        cell.className='cell t'+(i%5);
+        cell.innerHTML='<span class="dab"></span><span class="txt">'+items[k++]+'</span>';
+        cell.addEventListener('click',()=>toggle(i,cell));
+      }
+      grid.appendChild(cell);
+    }
+  }
+
+  function toggle(i,cell){
+    state[i]=!state[i];
+    cell.classList.toggle('on',state[i]);
+    checkBingo();
+  }
+
+  function lines(){
+    const L=[];
+    for(let r=0;r<5;r++) L.push([0,1,2,3,4].map(c=>r*5+c));
+    for(let c=0;c<5;c++) L.push([0,1,2,3,4].map(r=>r*5+c));
+    L.push([0,6,12,18,24]); L.push([4,8,12,16,20]);
+    return L;
+  }
+
+  function checkBingo(){
+    lines().forEach((line,idx)=>{
+      const done=line.every(n=>state[n]);
+      const key='L'+idx;
+      if(done && !announced.has(key)){ announced.add(key); celebrate(); }
+      if(!done) announced.delete(key);
+    });
+  }
+
+  const overlay=document.getElementById('overlay');
+  function celebrate(){
+    overlay.classList.add('show');
+    const emo=['🎉','🦫','⭐','💛','👏','✨'];
+    for(let i=0;i<28;i++){
+      const c=document.createElement('div');
+      c.className='confetti';
+      c.textContent=emo[Math.floor(Math.random()*emo.length)];
+      c.style.left=Math.random()*100+'vw';
+      c.style.top=(-10-Math.random()*20)+'vh';
+      c.style.animationDuration=(1.6+Math.random()*1.6)+'s';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),3600);
+    }
+  }
+  document.getElementById('closePop').onclick=()=>overlay.classList.remove('show');
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('show');});
+
+  document.getElementById('reshuffle').onclick=buildCard;
+  document.getElementById('clear').onclick=()=>{
+    [...grid.children].forEach((cell,i)=>{
+      if(i!==12){state[i]=false;cell.classList.remove('on');}
+    });
+    announced=new Set();
+  };
+
+  // print 6 unique cards
+  document.getElementById('print').onclick=()=>{
+    const sheet=document.getElementById('printSheet');
+    sheet.innerHTML='';
+    for(let n=0;n<6;n++){
+      const items=pick24();
+      const card=document.createElement('div');
+      card.className='pcard';
+      let cells='';let k=0;
+      for(let i=0;i<25;i++){
+        cells += (i===12)
+          ? '<div class="pcell free">FREE 🦫</div>'
+          : '<div class="pcell">'+items[k++]+'</div>';
+      }
+      card.innerHTML='<h3>Alan All-Hands Bingo</h3><div class="pgrid">'+cells+'</div>';
+      sheet.appendChild(card);
+    }
+    window.print();
+  };
+
+  buildCard();
+</script>
+</body>
+</html>
